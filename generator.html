@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warrior Workout Generator — The Fitstorian Training Vault</title>
+<meta name="description" content="Pick an era, your minutes, your kit and your level — get a full era-flavoured workout session, built in your browser.">
+<link rel="stylesheet" href="vault.css">
+<style>
+  .gen-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 20px 0; }
+  .gen-form .field { margin-bottom: 4px; }
+  .session-block { margin: 24px 0; }
+  .session-block h3 { border-bottom: 1px solid var(--hairline); padding-bottom: 6px; }
+  .session-block ol, .session-block ul { margin: 8px 0 0; padding-left: 22px; }
+  .session-block li { margin-bottom: 6px; }
+  .history-line { background: var(--bronze-pale); border-radius: 10px; padding: 14px 18px; color: var(--bronze-dark); }
+  .log-list { list-style: none; padding: 0; margin: 12px 0 0; }
+  .log-list li { border-bottom: 1px solid var(--hairline); padding: 8px 0; font-size: 0.95rem; }
+  .quiz-note { background: var(--bronze-pale); border-radius: 10px; padding: 12px 16px; color: var(--bronze-dark); }
+  .saved-note { color: var(--bronze-dark); font-weight: 700; margin-top: 12px; }
+</style>
+</head>
+<body id="top">
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">Fitstorian</a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="index.html#inside">Inside</a>
+      <a href="index.html#eras">Eight eras</a>
+      <a href="vsl.html">Free lesson</a>
+      <a href="index.html#faq">FAQ</a>
+      <a class="members-pill" href="members.html">Members</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap narrow">
+      <p class="section-kicker">Tool — Build a session</p>
+      <h1>Warrior Workout Generator</h1>
+      <p class="lede">Pick an era, your minutes, your kit and your level. The generator builds a full session — warm-up, main rounds, finisher and cool-down — in the flavour of that era's training. Everything runs in your browser; nothing is sent anywhere.</p>
+      <p class="quiz-note" id="quiz-note" hidden></p>
+    </div>
+  </section>
+
+  <section style="padding-top:0;">
+    <div class="wrap narrow">
+      <div class="tool-card">
+        <form id="gen-form">
+          <div class="gen-form">
+            <div class="field">
+              <label for="era">Era</label>
+              <select id="era" name="era">
+                <option value="spartan">Spartan Hoplite — Sparta, Greece</option>
+                <option value="legionary">Roman Legionary — Roman army</option>
+                <option value="olympian">Greek Olympian — Olympia, Greece</option>
+                <option value="gladiator">Gladiator — Roman arenas</option>
+                <option value="shaolin">Shaolin Monk — Henan, China</option>
+                <option value="samurai">Samurai — Japan</option>
+                <option value="viking">Viking — Scandinavia</option>
+                <option value="strongman">Victorian Strongman — London</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="minutes">Minutes</label>
+              <select id="minutes" name="minutes">
+                <option value="10">10 minutes</option>
+                <option value="15" selected>15 minutes</option>
+                <option value="20">20 minutes</option>
+                <option value="30">30 minutes</option>
+                <option value="45">45 minutes</option>
+                <option value="60">60 minutes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="kit">Kit</label>
+              <select id="kit" name="kit">
+                <option value="none">Nothing — just me</option>
+                <option value="pack">A sturdy backpack</option>
+                <option value="bells">A pair of light dumbbells</option>
+                <option value="stick">A broomstick or a stick</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="level">Level</label>
+              <select id="level" name="level">
+                <option value="recruit">Recruit — starting from scratch</option>
+                <option value="soldier">Soldier — trains 2–3 times a week</option>
+                <option value="veteran">Veteran — trains most days, wants a real challenge</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit">Build my workout</button>
+        </form>
+      </div>
+
+      <div id="session" hidden>
+        <h2 id="session-title"></h2>
+        <p class="sub" id="session-meta"></p>
+
+        <div class="session-block">
+          <h3>Warm-up</h3>
+          <ol id="warmup"></ol>
+        </div>
+
+        <div class="session-block">
+          <h3>Main work — <span id="rounds-label"></span></h3>
+          <p class="sub" id="rest-note"></p>
+          <ol id="main-work"></ol>
+        </div>
+
+        <div class="session-block">
+          <h3>Finisher</h3>
+          <p id="finisher"></p>
+        </div>
+
+        <div class="session-block">
+          <h3>Cool-down</h3>
+          <ol id="cooldown"></ol>
+        </div>
+
+        <p class="history-line" id="history-line"></p>
+
+        <div class="cta-row" style="justify-content:flex-start;">
+          <button type="button" id="log-btn">Log this session</button>
+          <button type="button" class="secondary" id="again-btn">Build another</button>
+        </div>
+        <p class="saved-note" id="saved-note" hidden>Saved to this browser.</p>
+      </div>
+
+      <div id="log-section" style="margin-top:40px;">
+        <h2>Your logged sessions</h2>
+        <p class="sub">Sessions you log are kept in this browser only (last 30). Nothing is sent to us.</p>
+        <ul class="log-list" id="log-list"></ul>
+        <p class="sub" id="log-empty">No sessions logged yet — build a workout and press “Log this session”.</p>
+      </div>
+
+      <p class="disclaimer" style="margin-top:32px;">General fitness education, not medical advice. Check with your doctor before starting a new exercise program. Stop if you feel chest pain, dizziness or sharp pain.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h3>Fitstorian</h3>
+        <p>The Fitstorian Training Vault. Eight eras of warrior and athlete training, rebuilt safely for today.</p>
+        <p>General fitness education, not medical advice. Check with your doctor before starting a new exercise program.</p>
+      </div>
+      <div>
+        <h4>Pages</h4>
+        <p><a href="index.html">The Vault</a></p>
+        <p><a href="vsl.html">Free lesson</a></p>
+        <p><a href="members.html">Members area</a></p>
+        <p><a href="index.html#faq">Questions</a></p>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <p>Support: support@fitstorian.com — it also appears on your receipt.</p>
+        <p>Your tool data stays in your own browser.</p>
+      </div>
+    </div>
+    <p class="copyright">&copy; 2026 Fitstorian. No reviews, ratings or results are claimed on this site.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var ERAS = {
+    spartan: {
+      name: "Spartan Hoplite", place: "Sparta, Greece, about 600–370 BC",
+      label: "Partly legend", motto: "Hold the line, then run uphill.",
+      focus: "Endurance under load, short sprints and bodyweight strength.",
+      history: "Spartan training is partly legend — much of what we hear comes from writers who admired Sparta from the outside, not from Spartan records themselves.",
+      warmup: ["Easy march in place, 1 minute", "Arm circles and shoulder rolls, 30 seconds each way", "Bodyweight squats, slow and easy, 8 reps"],
+      finisher: "Hill or stair effort: 3 short fast climbs (or 3 × 20 seconds of fast marching in place), walking back down each time.",
+      moves: {
+        none: [
+          { name: "Push-ups", r: [6, 10, 15] },
+          { name: "Bodyweight squats", r: [10, 15, 20] },
+          { name: "Jump squats", r: [6, 8, 10], jump: true, alt: "Step-back squats" },
+          { name: "Plank hold", r: [20, 30, 45], unit: "seconds" },
+          { name: "Walking lunges", r: [8, 12, 16] },
+          { name: "Short sprint in place (fast knees)", r: [20, 30, 40], unit: "seconds" }
+        ],
+        pack: [
+          { name: "Backpack squats", r: [8, 12, 16] },
+          { name: "Backpack push-ups (pack on your back)", r: [6, 8, 12] },
+          { name: "Loaded march in place, high knees", r: [30, 45, 60], unit: "seconds" },
+          { name: "Backpack rows (lean forward, pull the pack to your chest)", r: [8, 12, 15] },
+          { name: "Pack carry, walk around the room", r: [30, 45, 60], unit: "seconds" },
+          { name: "Step-ups onto a low step with the pack", r: [6, 10, 12] }
+        ],
+        bells: [
+          { name: "Dumbbell goblet squats", r: [8, 12, 15] },
+          { name: "Dumbbell push press", r: [6, 10, 12] },
+          { name: "Dumbbell rows, each arm", r: [8, 10, 12] },
+          { name: "Dumbbell deadlift (light, slow)", r: [8, 12, 15] },
+          { name: "Farmer's carry with both dumbbells", r: [30, 45, 60], unit: "seconds" },
+          { name: "Dumbbell thrusters", r: [6, 8, 10] }
+        ],
+        stick: [
+          { name: "Overhead squats with the stick", r: [8, 10, 12] },
+          { name: "Stick good mornings (slow hinge)", r: [8, 12, 15] },
+          { name: "Stick lunges with the stick across your shoulders", r: [8, 10, 12] },
+          { name: "Stick twists, standing, slow", r: [10, 14, 20] },
+          { name: "Spear-thrust press with the stick", r: [8, 12, 15] },
+          { name: "Stick overhead hold, walking", r: [20, 30, 45], unit: "seconds" }
+        ]
+      }
+    },
+    legionary: {
+      name: "Roman Legionary", place: "Roman army, about 100 BC–AD 400",
+      label: "Primary source", motto: "Twenty Roman miles before lunch.",
+      focus: "Marching with a pack, digging strength and weapons drill.",
+      history: "The legionary's march is a primary source — the writer Vegetius records that recruits marched twenty Roman miles in five summer hours, carrying their pack.",
+      warmup: ["Easy walk, 1 minute", "Shoulder rolls and arm swings, 30 seconds", "Slow bodyweight squats, 8 reps"],
+      finisher: "Pack march: 3 minutes of steady walking with your pack (or 3 minutes of marching in place), finishing with 10 slow squats.",
+      moves: {
+        none: [
+          { name: "March in place, high knees", r: [30, 45, 60], unit: "seconds" },
+          { name: "Bodyweight squats", r: [10, 15, 20] },
+          { name: "Push-ups", r: [6, 10, 15] },
+          { name: "Lunges, alternating", r: [8, 12, 16] },
+          { name: "Plank hold", r: [20, 30, 45], unit: "seconds" },
+          { name: "Calf raises", r: [12, 15, 20] }
+        ],
+        pack: [
+          { name: "Loaded march in place", r: [45, 60, 90], unit: "seconds" },
+          { name: "Backpack squats", r: [8, 12, 16] },
+          { name: "Backpack push-ups (pack on your back)", r: [6, 8, 12] },
+          { name: "Digging drill: pack on, hinge and lift an imaginary spade", r: [10, 14, 20] },
+          { name: "Step-ups with the pack", r: [6, 10, 12] },
+          { name: "Pack carry, walk around the room", r: [30, 45, 60], unit: "seconds" }
+        ],
+        bells: [
+          { name: "Dumbbell goblet squats", r: [8, 12, 15] },
+          { name: "Dumbbell rows, each arm", r: [8, 10, 12] },
+          { name: "Dumbbell deadlift (light, slow)", r: [8, 12, 15] },
+          { name: "Farmer's carry with both dumbbells", r: [30, 45, 60], unit: "seconds" },
+          { name: "Dumbbell overhead press", r: [6, 8, 10] },
+          { name: "Dumbbell lunges, alternating", r: [8, 10, 12] }
+        ],
+        stick: [
+          { name: "Pilum drill: overhead press with the stick", r: [8, 12, 15] },
+          { name: "Stick squats (stick across shoulders)", r: [10, 14, 20] },
+          { name: "Shield-wall hold: stick across your chest, squat hold", r: [20, 30, 45], unit: "seconds" },
+          { name: "Stick lunges", r: [8, 10, 12] },
+          { name: "Stick good mornings (slow hinge)", r: [8, 12, 15] },
+          { name: "Spear-thrust press with the stick", r: [8, 12, 15] }
+        ]
+      }
+    },
+    olympian: {
+      name: "Greek Olympian", place: "Olympia, Greece, 776 BC–AD 393",
+      label: "Primary source", motto: "Prepare, go all out, rest, repeat.",
+      focus: "Speed, jumping, throwing and wrestling.",
+      history: "The Olympic events are a primary source — the games themselves are recorded in detail, from the foot race to the discus, the long jump and wrestling.",
+      warmup: ["Easy jog in place, 1 minute", "Leg swings, front and side, 10 each leg", "Arm circles, 30 seconds each way"],
+      finisher: "One all-out effort: 20 seconds of fast sprinting in place (or a fast walk if you are short of room), then walk until your breathing settles.",
+      moves: {
+        none: [
+          { name: "Jump squats", r: [6, 8, 10], jump: true, alt: "Step-back squats" },
+          { name: "Broad jumps (or long steps forward)", r: [4, 6, 8], jump: true, alt: "Long steps forward" },
+          { name: "Push-ups", r: [6, 10, 15] },
+          { name: "Split squats, each leg", r: [6, 8, 10] },
+          { name: "Sprint in place (fast knees)", r: [20, 30, 40], unit: "seconds" },
+          { name: "Plank to shoulder tap", r: [8, 12, 16] }
+        ],
+        pack: [
+          { name: "Backpack squats", r: [8, 12, 16] },
+          { name: "Loaded march, fast pace", r: [30, 45, 60], unit: "seconds" },
+          { name: "Backpack push-ups (pack on your back)", r: [6, 8, 12] },
+          { name: "Step-ups onto a low step with the pack", r: [6, 10, 12] },
+          { name: "Backpack rows", r: [8, 12, 15] },
+          { name: "Pack carry, brisk walk", r: [30, 45, 60], unit: "seconds" }
+        ],
+        bells: [
+          { name: "Dumbbell thrusters", r: [6, 8, 10] },
+          { name: "Dumbbell goblet squats", r: [8, 12, 15] },
+          { name: "Dumbbell snatch, light, each arm", r: [5, 6, 8] },
+          { name: "Dumbbell push press", r: [6, 10, 12] },
+          { name: "Dumbbell lunges, alternating", r: [8, 10, 12] },
+          { name: "Dumbbell rows, each arm", r: [8, 10, 12] }
+        ],
+        stick: [
+          { name: "Overhead squats with the stick", r: [8, 10, 12] },
+          { name: "Stick good mornings (slow hinge)", r: [8, 12, 15] },
+          { name: "Discus turns: slow stick rotations across the body", r: [8, 10, 12] },
+          { name: "Stick lunges", r: [8, 10, 12] },
+          { name: "Javelin press with the stick", r: [8, 12, 15] },
+          { name: "Stick twists, standing, slow", r: [10, 14, 20] }
+        ]
+      }
+    },
+    gladiator: {
+      name: "Gladiator", place: "Roman arenas, about 100 BC–AD 400",
+      label: "Lab study + reconstruction", motto: "Barley men built to last.",
+      focus: "Conditioning circuits, shield-and-strike drills, durability.",
+      history: "The gladiator's diet and build come from a lab study of gladiator bones plus reconstruction — the 'barley men' ate mostly grain and trained for endurance, not bulk.",
+      warmup: ["Easy march in place, 1 minute", "Shoulder rolls and arm circles, 30 seconds", "Bodyweight squats, 8 reps, slow"],
+      finisher: "Shield-wall hold: wall sit (or squat hold) for as long as you can hold good form, up to 60 seconds, then walk it off.",
+      moves: {
+        none: [
+          { name: "Push-ups", r: [6, 10, 15] },
+          { name: "Bodyweight squats", r: [10, 15, 20] },
+          { name: "Lunges, alternating", r: [8, 12, 16] },
+          { name: "Plank hold", r: [20, 30, 45], unit: "seconds" },
+          { name: "Mountain climbers (slow and controlled)", r: [10, 16, 20] },
+          { name: "Jump squats", r: [6, 8, 10], jump: true, alt: "Step-back squats" }
+        ],
+        pack: [
+          { name: "Backpack squats", r: [8, 12, 16] },
+          { name: "Backpack push-ups (pack on your back)", r: [6, 8, 12] },
+          { name: "Loaded march in place, high knees", r: [30, 45, 60], unit: "seconds" },
+          { name: "Backpack rows", r: [8, 12, 15] },
+          { name: "Step-ups with the pack", r: [6, 10, 12] },
+          { name: "Pack carry, walk around the room", r: [30, 45, 60], unit: "seconds" }
+        ],
+        bells: [
+          { name: "Dumbbell goblet squats", r: [8, 12, 15] },
+          { name: "Dumbbell rows, each arm", r: [8, 10, 12] },
+          { name: "Dumbbell push press", r: [6, 10, 12] },
+          { name: "Dumbbell deadlift (light, slow)", r: [8, 12, 15] },
+          { name: "Farmer's carry with both dumbbells", r: [30, 45, 60], unit: "seconds" },
+          { name: "Dumbbell thrusters", r: [6, 8, 10] }
+        ],
+        stick: [
+          { name: "Shield-and-strike drill: stick across your body, step and press", r: [8, 10, 12] },
+          { name: "Stick squats (stick across shoulders)", r: [10, 14, 20] },
+          { name: "Stick lunges", r: [8, 10, 12] },
+          { name: "Stick good mornings (slow hinge)", r: [8, 12, 15] },
+          { name: "Spear-thrust press with the stick", r: [8, 12, 15] },
+          { name: "Stick overhead hold, walking", r: [20, 30, 45], unit: "seconds" }
+        ]
+      }
+    },
+    shaolin: {
+      name: "Shaolin Monk", place: "Henan, China, Ming dynasty onward (1600s)",
+      label: "Legend (origin story)", motto: "Stillness is a strength.",
+      focus: "Stances, mobility and control.",
+      history: "The Shaolin origin story is legend — the tale of a monk teaching the temple's monks to move is told as a story, not recorded as history.",
+      warmup: ["Slow neck and shoulder rolls, 30 seconds", "Gentle waist turns, 10 each side", "Horse-stance hold, 20 seconds, easy depth"],
+      finisher: "Stillness: stand tall, breathe slowly for 1 minute, then one slow horse-stance hold for as long as you can hold good form.",
+      moves: {
+        none: [
+          { name: "Horse-stance hold", r: [20, 30, 45], unit: "seconds" },
+          { name: "Slow bodyweight squats", r: [8, 10, 12] },
+          { name: "Push-ups, slow down and up", r: [5, 8, 10] },
+          { name: "Standing crane balance, each leg", r: [15, 20, 30], unit: "seconds" },
+          { name: "Walking lunges, slow and controlled", r: [6, 8, 10] },
+          { name: "Plank hold", r: [20, 30, 45], unit: "seconds" }
+        ],
+        pack: [
+          { name: "Horse-stance hold with the pack", r: [15, 20, 30], unit: "seconds" },
+          { name: "Backpack squats, slow", r: [8, 10, 12] },
+          { name: "Loaded slow march, heel to toe", r: [30, 45, 60], unit: "seconds" },
+          { name: "Backpack rows, slow", r: [8, 10, 12] },
+          { name: "Step-ups with the pack, slow", r: [6, 8, 10] },
+          { name: "Pack carry, slow walk", r: [30, 45, 60], unit: "seconds" }
+        ],
+        bells: [
+          { name: "Dumbbell goblet squats, slow", r: [8, 10, 12] },
+          { name: "Dumbbell rows, slow, each arm", r: [8, 10, 12] },
+          { name: "Dumbbell overhead hold, standing", r: [15, 20, 30], unit: "seconds" },
+          { name: "Dumbbell deadlift (light, slow)", r: [8, 10, 12] },
+          { name: "Farmer's carry, slow walk", r: [30, 45, 60], unit: "seconds" },
+          { name: "Dumbbell curls, slow and controlled", r: [8, 10, 12] }
+        ],
+        stick: [
+          { name: "Staff stance: stick across shoulders, horse-stance hold", r: [20, 30, 45], unit: "seconds" },
+          { name: "Overhead squats with the stick, slow", r: [8, 10, 12] },
+          { name: "Stick twists, standing, slow", r: [10, 14, 20] },
+          { name: "Stick lunges, slow", r: [6, 8, 10] },
+          { name: "Staff press with the stick, slow", r: [8, 10, 12] },
+          { name: "Stick good mornings (slow hinge)", r: [8, 10, 12] }
+        ]
+      }
+    },
+    samurai: {
+      name: "Samurai", place: "Japan, about 1150–1870",
+      label: "Reconstruction", motto: "A thousand cuts, one posture.",
+      focus: "Posture, overhead swing endurance, grip and walking in armour.",
+      history: "Samurai training is a reconstruction — we rebuild it from later manuals and practice traditions, since the warriors themselves left no modern workout logs.",
+      warmup: ["Tall standing, shoulder rolls, 30 seconds", "Slow waist turns, 10 each side", "Bodyweight squats, 8 reps, slow"],
+      finisher: "Posture hold: stand tall, shoulders back, for 1 minute of slow breathing — then 10 slow overhead reaches.",
+      moves: {
+        none: [
+          { name: "Push-ups", r: [6, 10, 15] },
+          { name: "Bodyweight squats", r: [10, 15, 20] },
+          { name: "Walking lunges", r: [8, 12, 16] },
+          { name: "Plank hold", r: [20, 30, 45], unit: "seconds" },
+          { name: "Wall sit", r: [20, 30, 45], unit: "seconds" },
+          { name: "Calf raises, slow", r: [12, 15, 20] }
+        ],
+        pack: [
+          { name: "Backpack squats", r: [8, 12, 16] },
+          { name: "Loaded march, tall posture", r: [45, 60, 90], unit: "seconds" },
+          { name: "Backpack rows", r: [8, 12, 15] },
+          { name: "Step-ups with the pack", r: [6, 10, 12] },
+          { name: "Backpack push-ups (pack on your back)", r: [6, 8, 12] },
+          { name: "Pack carry, slow walk", r: [30, 45, 60], unit: "seconds" }
+        ],
+        bells: [
+          { name: "Dumbbell goblet squats", r: [8, 12, 15] },
+          { name: "Dumbbell overhead press", r: [6, 8, 10] },
+          { name: "Dumbbell rows, each arm", r: [8, 10, 12] },
+          { name: "Farmer's carry with both dumbbells", r: [30, 45, 60], unit: "seconds" },
+          { name: "Dumbbell deadlift (light, slow)", r: [8, 12, 15] },
+          { name: "Dumbbell lunges, alternating", r: [8, 10, 12] }
+        ],
+        stick: [
+          { name: "Overhead cuts: slow stick swings from high to low", r: [10, 14, 20] },
+          { name: "Stick squats (stick across shoulders)", r: [10, 14, 20] },
+          { name: "Stick lunges", r: [8, 10, 12] },
+          { name: "Staff press with the stick, slow", r: [8, 12, 15] },
+          { name: "Stick overhead hold, walking", r: [20, 30, 45], unit: "seconds" },
+          { name: "Stick good mornings (slow hinge)", r: [8, 12, 15] }
+        ]
+      }
+    },
+    viking: {
+      name: "Viking", place: "Scandinavia, about 793–1066",
+      label: "Partly legend", motto: "Lift the stone, pull the oar.",
+      focus: "Lifting odd objects, rowing, carrying and grip.",
+      history: "Viking training is partly legend — the sagas tell of stone-lifting and contests of strength, but they are stories written down long after the events.",
+      warmup: ["Easy march in place, 1 minute", "Arm circles and shoulder rolls, 30 seconds", "Slow bodyweight squats, 8 reps"],
+      finisher: "Carry finisher: pick up your pack (or a heavy bag) and walk with it for 2 minutes, steady and tall.",
+      moves: {
+        none: [
+          { name: "Bodyweight squats", r: [10, 15, 20] },
+          { name: "Push-ups", r: [6, 10, 15] },
+          { name: "Walking lunges", r: [8, 12, 16] },
+          { name: "Plank hold", r: [20, 30, 45], unit: "seconds" },
+          { name: "Bear crawl, short distance", r: [10, 15, 20], unit: "seconds" },
+          { name: "Jump squats", r: [6, 8, 10], jump: true, alt: "Step-back squats" }
+        ],
+        pack: [
+          { name: "Backpack deadlift (lift the pack from the floor, slow)", r: [8, 10, 12] },
+          { name: "Backpack squats", r: [8, 12, 16] },
+          { name: "Pack carry, walk around the room", r: [45, 60, 90], unit: "seconds" },
+          { name: "Backpack rows", r: [8, 12, 15] },
+          { name: "Step-ups with the pack", r: [6, 10, 12] },
+          { name: "Loaded march in place, high knees", r: [30, 45, 60], unit: "seconds" }
+        ],
+        bells: [
+          { name: "Dumbbell deadlift (light, slow)", r: [8, 12, 15] },
+          { name: "Dumbbell goblet squats", r: [8, 12, 15] },
+          { name: "Farmer's carry with both dumbbells", r: [45, 60, 90], unit: "seconds" },
+          { name: "Dumbbell rows, each arm", r: [8, 10, 12] },
+          { name: "Dumbbell overhead press", r: [6, 8, 10] },
+          { name: "Dumbbell thrusters", r: [6, 8, 10] }
+        ],
+        stick: [
+          { name: "Oar-pull drill: stick rows, hinged forward", r: [10, 14, 20] },
+          { name: "Stick squats (stick across shoulders)", r: [10, 14, 20] },
+          { name: "Stick lunges", r: [8, 10, 12] },
+          { name: "Spear-thrust press with the stick", r: [8, 12, 15] },
+          { name: "Stick good mornings (slow hinge)", r: [8, 12, 15] },
+          { name: "Stick overhead hold, walking", r: [20, 30, 45], unit: "seconds" }
+        ]
+      }
+    },
+    strongman: {
+      name: "Victorian Strongman", place: "London and touring music halls, 1890–1914",
+      label: "Primary source", motto: "Light weights, every day, for years.",
+      focus: "Full-body light dumbbell work, muscle control and posture.",
+      history: "The Victorian strongman's method is a primary source — the strongmen of the music halls published their own light-dumbbell routines and taught them in print.",
+      warmup: ["Shoulder rolls and arm circles, 30 seconds", "Gentle waist turns, 10 each side", "Slow bodyweight squats, 8 reps"],
+      finisher: "Muscle control: stand tall and slowly tense, then release, each arm and leg in turn — 2 minutes of slow, deliberate movement.",
+      moves: {
+        none: [
+          { name: "Push-ups, slow down and up", r: [5, 8, 10] },
+          { name: "Bodyweight squats, slow", r: [10, 12, 15] },
+          { name: "Wall sit", r: [20, 30, 45], unit: "seconds" },
+          { name: "Plank hold", r: [20, 30, 45], unit: "seconds" },
+          { name: "Calf raises, slow", r: [12, 15, 20] },
+          { name: "Standing balance, each leg", r: [15, 20, 30], unit: "seconds" }
+        ],
+        pack: [
+          { name: "Backpack squats, slow", r: [8, 10, 12] },
+          { name: "Backpack rows, slow", r: [8, 10, 12] },
+          { name: "Pack carry, slow walk", r: [30, 45, 60], unit: "seconds" },
+          { name: "Backpack push-ups (pack on your back)", r: [5, 8, 10] },
+          { name: "Step-ups with the pack, slow", r: [6, 8, 10] },
+          { name: "Loaded march, tall posture", r: [30, 45, 60], unit: "seconds" }
+        ],
+        bells: [
+          { name: "Dumbbell curls", r: [10, 12, 15] },
+          { name: "Dumbbell overhead press", r: [8, 10, 12] },
+          { name: "Dumbbell lateral raises", r: [8, 10, 12] },
+          { name: "Dumbbell goblet squats", r: [10, 12, 15] },
+          { name: "Dumbbell rows, each arm", r: [10, 12, 15] },
+          { name: "Dumbbell deadlift (light, slow)", r: [10, 12, 15] }
+        ],
+        stick: [
+          { name: "Overhead squats with the stick, slow", r: [8, 10, 12] },
+          { name: "Stick good mornings (slow hinge)", r: [10, 12, 15] },
+          { name: "Stick twists, standing, slow", r: [10, 14, 20] },
+          { name: "Staff press with the stick, slow", r: [10, 12, 15] },
+          { name: "Stick lunges, slow", r: [8, 10, 12] },
+          { name: "Stick overhead hold, walking", r: [20, 30, 45], unit: "seconds" }
+        ]
+      }
+    }
+  };
+
+  var LEVELS = {
+    recruit: { label: "Recruit", rounds: 2, rest: 60, moves: 4 },
+    soldier: { label: "Soldier", rounds: 3, rest: 45, moves: 5 },
+    veteran: { label: "Veteran", rounds: 4, rest: 30, moves: 6 }
+  };
+  var LEVEL_IDX = { recruit: 0, soldier: 1, veteran: 2 };
+  var KIT_LABELS = { none: "Nothing — just me", pack: "A sturdy backpack", bells: "A pair of light dumbbells", stick: "A broomstick or a stick" };
+  var LOG_KEY = "fitstorian-generator-log";
+  var QUIZ_KEY = "fitstorian-quiz-result";
+
+  var quizJoint = null;
+
+  function readQuiz() {
+    try {
+      var raw = localStorage.getItem(QUIZ_KEY);
+      if (!raw) return;
+      var q = JSON.parse(raw);
+      if (!q || !ERAS[q.era]) return;
+      document.getElementById("era").value = q.era;
+      if (LEVELS[q.level]) document.getElementById("level").value = q.level;
+      quizJoint = q.joint || null;
+      var note = document.getElementById("quiz-note");
+      var levelName = LEVELS[q.level] ? LEVELS[q.level].label : q.level;
+      note.textContent = "From your quiz: " + ERAS[q.era].name + ", " + levelName + " — change it below if you like.";
+      note.hidden = false;
+    } catch (e) { /* saved quiz unreadable; form defaults stand */ }
+  }
+
+  function roundsFor(level, minutes) {
+    var r = LEVELS[level].rounds;
+    if (minutes >= 45) r += 1;
+    if (minutes >= 60) r += 1;
+    if (minutes <= 10) r -= 1;
+    return Math.max(1, r);
+  }
+
+  function movesFor(level, minutes) {
+    var n = LEVELS[level].moves;
+    if (minutes <= 10) n -= 1;
+    if (minutes >= 45) n += 1;
+    return Math.max(3, Math.min(6, n));
+  }
+
+  function formatMove(move, level) {
+    var reps = move.r[LEVEL_IDX[level]];
+    var name = move.name;
+    if (quizJoint === "knees" && move.jump && move.alt) name = move.alt;
+    if (move.unit === "seconds") return name + " — " + reps + " seconds";
+    return name + " — " + reps + " reps";
+  }
+
+  var lastSession = null;
+
+  function buildSession(e) {
+    if (e) e.preventDefault();
+    var eraKey = document.getElementById("era").value;
+    var minutes = parseInt(document.getElementById("minutes").value, 10);
+    var kit = document.getElementById("kit").value;
+    var level = document.getElementById("level").value;
+    var era = ERAS[eraKey];
+    var lv = LEVELS[level];
+
+    var rounds = roundsFor(level, minutes);
+    var count = movesFor(level, minutes);
+    var pool = era.moves[kit] || era.moves.none;
+    var chosen = pool.slice(0, count);
+
+    document.getElementById("session-title").textContent = era.name + " session — " + minutes + " minutes";
+    document.getElementById("session-meta").textContent =
+      era.place + " · " + era.label + " · " + lv.label + " level · Kit: " + KIT_LABELS[kit] +
+      (quizJoint === "knees" ? " · Knee-friendly: jumps swapped for steps." : "");
+
+    var warm = document.getElementById("warmup");
+    warm.innerHTML = "";
+    era.warmup.forEach(function (w) {
+      var li = document.createElement("li");
+      li.textContent = w;
+      warm.appendChild(li);
+    });
+
+    document.getElementById("rounds-label").textContent = rounds + (rounds === 1 ? " round" : " rounds") + " of " + count + " moves";
+    document.getElementById("rest-note").textContent = "Rest " + lv.rest + " seconds between moves, and 2 minutes between rounds. Move at a pace where you can still breathe through your nose.";
+    var main = document.getElementById("main-work");
+    main.innerHTML = "";
+    chosen.forEach(function (m) {
+      var li = document.createElement("li");
+      li.textContent = formatMove(m, level);
+      main.appendChild(li);
+    });
+
+    document.getElementById("finisher").textContent = era.finisher;
+
+    var cool = document.getElementById("cooldown");
+    cool.innerHTML = "";
+    ["Walk slowly for 2 minutes until your breathing settles", "Standing quad stretch, 20 seconds each leg", "Chest opener: hands behind your back, lift gently, 20 seconds", "Slow neck rolls, 20 seconds"].forEach(function (c) {
+      var li = document.createElement("li");
+      li.textContent = c;
+      cool.appendChild(li);
+    });
+
+    document.getElementById("history-line").textContent =
+      "The history behind it: “" + era.motto + "” — " + era.history +
+      " Focus: " + era.focus;
+
+    lastSession = {
+      date: new Date().toISOString().slice(0, 10),
+      era: era.name, level: lv.label, minutes: minutes, kit: KIT_LABELS[kit],
+      rounds: rounds,
+      summary: era.name + " · " + minutes + " min · " + rounds + " rounds · " + lv.label
+    };
+
+    document.getElementById("saved-note").hidden = true;
+    document.getElementById("session").hidden = false;
+    document.getElementById("session").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function loadLog() {
+    try {
+      return JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+    } catch (e) { return []; }
+  }
+
+  function renderLog() {
+    var log = loadLog();
+    var list = document.getElementById("log-list");
+    list.innerHTML = "";
+    document.getElementById("log-empty").hidden = log.length > 0;
+    log.slice().reverse().forEach(function (entry) {
+      var li = document.createElement("li");
+      li.textContent = entry.date + " — " + entry.summary + " (" + entry.kit + ")";
+      list.appendChild(li);
+    });
+  }
+
+  function logSession() {
+    if (!lastSession) return;
+    var log = loadLog();
+    log.push(lastSession);
+    while (log.length > 30) log.shift();
+    try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); } catch (e) { /* storage full or unavailable */ }
+    document.getElementById("saved-note").hidden = false;
+    renderLog();
+  }
+
+  document.getElementById("gen-form").addEventListener("submit", buildSession);
+  document.getElementById("log-btn").addEventListener("click", logSession);
+  document.getElementById("again-btn").addEventListener("click", function () {
+    document.getElementById("session").hidden = true;
+    document.getElementById("gen-form").scrollIntoView({ behavior: "smooth" });
+  });
+
+  readQuiz();
+  renderLog();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legion March Tracker — The Fitstorian Training Vault</title>
+<meta name="description" content="Log your marches, measure them against the Roman legion step, and build your Legion Number — the miles you have marched at legion pace or faster.">
+<link rel="stylesheet" href="vault.css">
+<style>
+  .march-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 20px 0; }
+  .march-form .field { margin-bottom: 4px; }
+  .unit-row { display: flex; gap: 8px; }
+  .unit-row input { flex: 1; min-width: 0; }
+  .unit-row select { width: 110px; flex-shrink: 0; }
+  .result-box { background: var(--bronze-pale); border-radius: 12px; padding: 20px 24px; margin: 20px 0; }
+  .result-box p { margin: 0 0 6px; }
+  .result-box .big-num { font-family: Georgia, serif; font-size: 1.6rem; font-weight: 700; color: var(--bronze-dark); }
+  .march-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.95rem; }
+  .march-table th, .march-table td { padding: 8px 6px; border-bottom: 1px solid var(--hairline); text-align: left; }
+  .march-table th { font-family: Georgia, serif; }
+  .table-wrap { overflow-x: auto; }
+  .plan-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  .plan-table th, .plan-table td { padding: 10px 8px; border-bottom: 1px solid var(--hairline); text-align: left; }
+  .plan-table th { font-family: Georgia, serif; }
+  .totals { display: flex; gap: 32px; flex-wrap: wrap; margin: 16px 0; }
+</style>
+</head>
+<body id="top">
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">Fitstorian</a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="index.html#inside">Inside</a>
+      <a href="index.html#eras">Eight eras</a>
+      <a href="vsl.html">Free lesson</a>
+      <a href="index.html#faq">FAQ</a>
+      <a class="members-pill" href="members.html">Members</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap narrow">
+      <p class="section-kicker">Tool — Walk like a legionary</p>
+      <h1>Legion March Tracker</h1>
+      <p class="lede">Log your marches and measure them against the Roman legion step. Your Legion Number is the total miles you have marched at legion pace or faster — the number that says how much of a legionary's day you can actually do.</p>
+    </div>
+  </section>
+
+  <section style="padding-top:0;">
+    <div class="wrap narrow">
+      <div class="tool-card">
+        <h2 style="margin-top:0;">The Roman standard</h2>
+        <p>Vegetius, the Roman writer on military training, records that recruits marched <strong>twenty Roman miles in five summer hours</strong>. A Roman mile is about 0.92 modern miles, so that is about <strong>18.4 modern miles in 5 hours</strong> — roughly <strong>3.7 miles per hour</strong>, or about <strong>16 minutes per mile</strong> (about 10 minutes per kilometre). That is the legion pace this tracker measures you against. It is a hard pace, especially with a pack — build up to it slowly.</p>
+        <h3>What is a Legion Number?</h3>
+        <p>Your Legion Number is the total miles you have marched at or faster than legion pace. Each march contributes its distance in miles, multiplied by legion pace divided by your pace, and never more than the distance itself. In plain words: march at legion pace or faster and the whole march counts; march slower and only part of it counts, in proportion to how close you came. Add up the contribution from every march and that total is your Legion Number.</p>
+        <p class="sub">Formula, written out: for each march, contribution = distance in miles × (16.3 minutes per mile ÷ your pace in minutes per mile), capped at the distance in miles. Legion Number = the sum of every march's contribution.</p>
+      </div>
+
+      <div class="tool-card" style="margin-top:24px;">
+        <h2 style="margin-top:0;">Log a march</h2>
+        <form id="march-form">
+          <div class="march-form">
+            <div class="field">
+              <label for="m-date">Date</label>
+              <input type="date" id="m-date" required>
+            </div>
+            <div class="field">
+              <label for="m-dist">Distance</label>
+              <div class="unit-row">
+                <input type="number" id="m-dist" min="0.1" step="0.1" required placeholder="e.g. 5">
+                <select id="m-dist-unit" aria-label="Distance unit">
+                  <option value="mi">miles</option>
+                  <option value="km">km</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="m-time">Time (minutes)</label>
+              <input type="number" id="m-time" min="1" step="1" required placeholder="e.g. 90">
+            </div>
+            <div class="field">
+              <label for="m-pack">Pack weight</label>
+              <div class="unit-row">
+                <input type="number" id="m-pack" min="0" step="0.5" required placeholder="e.g. 20">
+                <select id="m-pack-unit" aria-label="Pack weight unit">
+                  <option value="lb">lb</option>
+                  <option value="kg">kg</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="m-body">Your body weight</label>
+              <div class="unit-row">
+                <input type="number" id="m-body" min="1" step="0.5" required placeholder="e.g. 180">
+                <select id="m-body-unit" aria-label="Body weight unit">
+                  <option value="lb">lb</option>
+                  <option value="kg">kg</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <button type="submit">Log this march</button>
+        </form>
+        <p class="disclaimer" style="margin-top:12px;">Weights in lb or kg — pick the unit that matches your number and the tracker converts it. Distances in miles or km — same idea.</p>
+      </div>
+
+      <div class="result-box" id="result-box" hidden>
+        <h3 style="margin-top:0;">This march</h3>
+        <p id="result-lines"></p>
+        <p style="margin-bottom:0;">Legion Number after this march: <span class="big-num" id="result-legion"></span></p>
+      </div>
+
+      <div style="margin-top:40px;">
+        <h2>Your march log</h2>
+        <div class="totals" id="totals"></div>
+        <div class="table-wrap">
+          <table class="march-table" id="march-table">
+            <thead>
+              <tr><th>Date</th><th>Distance</th><th>Time</th><th>Pace</th><th>Pack</th><th>Legion miles</th></tr>
+            </thead>
+            <tbody id="march-body"></tbody>
+          </table>
+        </div>
+        <p class="sub" id="march-empty">No marches logged yet — log your first march above.</p>
+      </div>
+
+      <div style="margin-top:48px;">
+        <h2>8-week march plan</h2>
+        <p>Two marches a week, with one long march at the weekend. Distances and pack weight build gradually; week 5 is a rest week, so you come back stronger. Start lighter than you think you need to — the pack is what makes this hard, not the miles.</p>
+        <div class="table-wrap">
+          <table class="plan-table">
+            <thead>
+              <tr><th>Week</th><th>Midweek march</th><th>Weekend long march</th><th>Pack weight</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>2 miles</td><td>3 miles</td><td>10 lb (4.5 kg)</td><td>Easy pace. Learn the pack.</td></tr>
+              <tr><td>2</td><td>2 miles</td><td>4 miles</td><td>12 lb (5.5 kg)</td><td>Keep the same easy pace.</td></tr>
+              <tr><td>3</td><td>3 miles</td><td>5 miles</td><td>15 lb (7 kg)</td><td>Add a short hill if you have one.</td></tr>
+              <tr><td>4</td><td>3 miles</td><td>6 miles</td><td>18 lb (8 kg)</td><td>First 6-miler. Walk, don't run.</td></tr>
+              <tr><td>5</td><td>2 miles</td><td>3 miles</td><td>10 lb (4.5 kg)</td><td>Rest week — lighter pack, shorter miles.</td></tr>
+              <tr><td>6</td><td>4 miles</td><td>8 miles</td><td>20 lb (9 kg)</td><td>Back to building. Carry water.</td></tr>
+              <tr><td>7</td><td>4 miles</td><td>10 miles</td><td>25 lb (11 kg)</td><td>First legion day (10 miles).</td></tr>
+              <tr><td>8</td><td>5 miles</td><td>12 miles</td><td>30 lb (14 kg)</td><td>Your longest march. Steady, not fast.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="cta-row" style="justify-content:flex-start;">
+          <button type="button" id="print-btn">Print the plan</button>
+        </div>
+      </div>
+
+      <p class="disclaimer" style="margin-top:32px;">General fitness education, not medical advice. Check with your doctor before starting a new exercise program. Stop if you feel chest pain, dizziness or sharp pain.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h3>Fitstorian</h3>
+        <p>The Fitstorian Training Vault. Eight eras of warrior and athlete training, rebuilt safely for today.</p>
+        <p>General fitness education, not medical advice. Check with your doctor before starting a new exercise program.</p>
+      </div>
+      <div>
+        <h4>Pages</h4>
+        <p><a href="index.html">The Vault</a></p>
+        <p><a href="vsl.html">Free lesson</a></p>
+        <p><a href="members.html">Members area</a></p>
+        <p><a href="index.html#faq">Questions</a></p>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <p>Support: support@fitstorian.com — it also appears on your receipt.</p>
+        <p>Your tool data stays in your own browser.</p>
+      </div>
+    </div>
+    <p class="copyright">&copy; 2026 Fitstorian. No reviews, ratings or results are claimed on this site.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "fitstorian-march-log";
+  var LEGION_PACE_MIN_PER_MILE = 16.3; // 5 hours / 18.4 miles
+  var LEGION_DAY_MILES = 18.4;
+  var KM_PER_MILE = 1.60934;
+  var LB_PER_KG = 2.20462;
+
+  function toMiles(dist, unit) {
+    return unit === "km" ? dist / KM_PER_MILE : dist;
+  }
+  function toLb(weight, unit) {
+    return unit === "kg" ? weight * LB_PER_KG : weight;
+  }
+  function fmtPace(minPerMile) {
+    var m = Math.floor(minPerMile);
+    var s = Math.round((minPerMile - m) * 60);
+    if (s === 60) { m += 1; s = 0; }
+    return m + ":" + (s < 10 ? "0" : "") + s + " /mile";
+  }
+  function fmtPaceKm(minPerMile) {
+    return fmtPace(minPerMile / KM_PER_MILE).replace(" /mile", " /km");
+  }
+
+  function computeMarch(m) {
+    var miles = toMiles(m.distance, m.distanceUnit);
+    var packLb = toLb(m.packWeight, m.packUnit);
+    var bodyLb = toLb(m.bodyWeight, m.bodyUnit);
+    var pace = m.timeMinutes / miles; // minutes per mile
+    var paceRatio = LEGION_PACE_MIN_PER_MILE / pace;
+    var contribution = Math.min(miles, miles * paceRatio);
+    return {
+      miles: miles,
+      packLb: packLb,
+      bodyLb: bodyLb,
+      paceMinPerMile: pace,
+      packShare: bodyLb > 0 ? (packLb / bodyLb) * 100 : 0,
+      legionMiles: contribution,
+      atLegionPace: pace <= LEGION_PACE_MIN_PER_MILE
+    };
+  }
+
+  function loadLog() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+  }
+  function saveLog(log) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(log)); } catch (e) { /* storage unavailable */ }
+  }
+
+  function totals(log) {
+    var totalMiles = 0, legionNumber = 0, longMarches = 0, shortMiles = 0;
+    log.forEach(function (m) {
+      var c = computeMarch(m);
+      totalMiles += c.miles;
+      legionNumber += c.legionMiles;
+      if (c.miles >= 10) longMarches++;
+      else shortMiles += c.miles;
+    });
+    // A legion day is any single march of 10+ miles; shorter marches
+    // accumulate, and every 18.4 of those miles is another legion day.
+    var legionDays = longMarches + Math.floor(shortMiles / LEGION_DAY_MILES);
+    return { totalMiles: totalMiles, legionNumber: legionNumber, legionDays: legionDays, count: log.length };
+  }
+
+  function renderLog() {
+    var log = loadLog();
+    var body = document.getElementById("march-body");
+    body.innerHTML = "";
+    document.getElementById("march-empty").hidden = log.length > 0;
+    log.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (m) {
+      var c = computeMarch(m);
+      var tr = document.createElement("tr");
+      var cells = [
+        m.date,
+        c.miles.toFixed(1) + " mi",
+        m.timeMinutes + " min",
+        fmtPace(c.paceMinPerMile),
+        c.packLb.toFixed(0) + " lb (" + c.packShare.toFixed(0) + "% of body weight)",
+        c.legionMiles.toFixed(1) + " mi"
+      ];
+      cells.forEach(function (text) {
+        var td = document.createElement("td");
+        td.textContent = text;
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+    var t = totals(log);
+    document.getElementById("totals").innerHTML =
+      '<div class="stat"><div class="num">' + t.totalMiles.toFixed(1) + '</div><div class="lbl">total miles</div></div>' +
+      '<div class="stat"><div class="num">' + t.legionNumber.toFixed(1) + '</div><div class="lbl">Legion Number</div></div>' +
+      '<div class="stat"><div class="num">' + t.legionDays + '</div><div class="lbl">legion days</div></div>' +
+      '<div class="stat"><div class="num">' + t.count + '</div><div class="lbl">marches logged</div></div>';
+  }
+
+  document.getElementById("march-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var m = {
+      date: document.getElementById("m-date").value,
+      distance: parseFloat(document.getElementById("m-dist").value),
+      distanceUnit: document.getElementById("m-dist-unit").value,
+      timeMinutes: parseFloat(document.getElementById("m-time").value),
+      packWeight: parseFloat(document.getElementById("m-pack").value),
+      packUnit: document.getElementById("m-pack-unit").value,
+      bodyWeight: parseFloat(document.getElementById("m-body").value),
+      bodyUnit: document.getElementById("m-body-unit").value
+    };
+    if (!m.date || !(m.distance > 0) || !(m.timeMinutes > 0) || !(m.bodyWeight > 0)) return;
+    var c = computeMarch(m);
+    var log = loadLog();
+    log.push(m);
+    saveLog(log);
+
+    var verdict = c.atLegionPace
+      ? "That is at or faster than legion pace — the whole march counts toward your Legion Number."
+      : "That is slower than legion pace (" + fmtPace(LEGION_PACE_MIN_PER_MILE) + "), so part of it counts — " + c.legionMiles.toFixed(1) + " of your " + c.miles.toFixed(1) + " miles.";
+    document.getElementById("result-lines").innerHTML =
+      "Distance: " + c.miles.toFixed(1) + " miles (" + (c.miles * KM_PER_MILE).toFixed(1) + " km). " +
+      "Pace: " + fmtPace(c.paceMinPerMile) + " (" + fmtPaceKm(c.paceMinPerMile) + "). " +
+      "Pack: " + c.packLb.toFixed(0) + " lb — " + c.packShare.toFixed(1) + "% of your body weight. " + verdict;
+    document.getElementById("result-legion").textContent = totals(log).legionNumber.toFixed(1) + " miles";
+    document.getElementById("result-box").hidden = false;
+    renderLog();
+    document.getElementById("result-box").scrollIntoView({ behavior: "smooth" });
+  });
+
+  document.getElementById("print-btn").addEventListener("click", function () { window.print(); });
+
+  var dateInput = document.getElementById("m-date");
+  if (dateInput && !dateInput.value) dateInput.value = new Date().toISOString().slice(0, 10);
+  renderLog();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30-Day Warrior Challenge — The Fitstorian Training Vault</title>
+<meta name="description" content="Thirty days, eight eras, one short task a day. Tick each day off, keep your streak, and test yourself on day 1 and day 30.">
+<link rel="stylesheet" href="vault.css">
+<style>
+  .level-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 16px 0; }
+  .level-row .label { margin: 0; }
+  .level-btn { background: var(--paper); color: var(--ink); border: 1.5px solid var(--hairline-strong); padding: 10px 20px; border-radius: 999px; font-weight: 400; }
+  .level-btn:hover { border-color: var(--bronze); background: var(--bronze-pale); }
+  .level-btn.selected { border-color: var(--bronze); background: var(--bronze-pale); box-shadow: 0 0 0 1px var(--bronze); font-weight: 700; }
+  .progress-line { font-family: Georgia, serif; font-size: 1.2rem; color: var(--bronze-dark); margin: 8px 0 0; }
+  .day-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 24px; }
+  .day-card { background: var(--paper); border: 1px solid var(--hairline); border-radius: 12px; padding: 18px; box-shadow: var(--shadow); }
+  .day-card.done { border-color: var(--bronze); background: #fbf6ea; }
+  .day-card.rest { background: #f3ecdb; }
+  .day-head { display: flex; align-items: flex-start; gap: 10px; }
+  .day-head input[type="checkbox"] { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--bronze); flex-shrink: 0; }
+  .day-num { font-family: Georgia, serif; font-weight: 700; color: var(--bronze); }
+  .day-era { font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bronze-dark); font-weight: 700; }
+  .day-task { margin: 8px 0 0; }
+  .day-note { margin-top: 10px; }
+  .day-note textarea { min-height: 56px; font-size: 0.95rem; padding: 8px 10px; }
+  .benchmark { background: var(--bronze-pale); border-radius: 10px; padding: 16px 20px; margin: 24px 0 0; color: var(--bronze-dark); }
+  @media print {
+    .site-header, .site-footer, .challenge-controls, .day-note, .quiz-note { display: none !important; }
+    body { background: #fff; }
+    .day-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .day-card { box-shadow: none; padding: 10px; font-size: 0.85rem; break-inside: avoid; }
+    .day-card input[type="checkbox"] { display: inline-block; }
+    section { padding: 12px 0; }
+  }
+</style>
+</head>
+<body id="top">
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">Fitstorian</a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="index.html#inside">Inside</a>
+      <a href="index.html#eras">Eight eras</a>
+      <a href="vsl.html">Free lesson</a>
+      <a href="index.html#faq">FAQ</a>
+      <a class="members-pill" href="members.html">Members</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap narrow">
+      <p class="section-kicker">Tool — Thirty days</p>
+      <h1>30-Day Warrior Challenge</h1>
+      <p class="lede">Thirty days, eight eras, one short task a day. Pick your level, tick each day off as you finish it, and jot a note if you like. Four rest days are built in, and you test yourself on day 1 and again on day 30. Your progress is saved in this browser only.</p>
+      <p class="progress-line" id="progress-line"></p>
+    </div>
+  </section>
+
+  <section style="padding-top:0;">
+    <div class="wrap">
+      <div class="challenge-controls">
+        <div class="level-row" role="group" aria-label="Your level">
+          <span class="label">Your level:</span>
+          <button type="button" class="level-btn" data-level="recruit">Recruit — starting from scratch</button>
+          <button type="button" class="level-btn" data-level="soldier">Soldier — trains 2–3 times a week</button>
+          <button type="button" class="level-btn" data-level="veteran">Veteran — trains most days</button>
+        </div>
+        <p class="sub" id="start-line"></p>
+        <div class="cta-row" style="justify-content:flex-start;">
+          <button type="button" id="print-btn">Print wall chart</button>
+          <button type="button" class="secondary" id="reset-btn">Start over</button>
+        </div>
+      </div>
+
+      <div class="benchmark">
+        <h3 style="margin-top:0;">Benchmark — day 1 and day 30</h3>
+        <p style="margin-bottom:0;">On day 1, do this test and write your numbers in the day 1 notes box: as many push-ups as you can do in one set, as many bodyweight squats as you can do in one set, and how long you can hold a plank. On day 30, repeat the same test and compare. That is the whole measure — no other test matters.</p>
+      </div>
+
+      <div class="day-grid" id="day-grid"></div>
+
+      <p class="disclaimer" style="margin-top:32px;">General fitness education, not medical advice. Check with your doctor before starting a new exercise program. Stop if you feel chest pain, dizziness or sharp pain.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h3>Fitstorian</h3>
+        <p>The Fitstorian Training Vault. Eight eras of warrior and athlete training, rebuilt safely for today.</p>
+        <p>General fitness education, not medical advice. Check with your doctor before starting a new exercise program.</p>
+      </div>
+      <div>
+        <h4>Pages</h4>
+        <p><a href="index.html">The Vault</a></p>
+        <p><a href="vsl.html">Free lesson</a></p>
+        <p><a href="members.html">Members area</a></p>
+        <p><a href="index.html#faq">Questions</a></p>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <p>Support: support@fitstorian.com — it also appears on your receipt.</p>
+        <p>Your tool data stays in your own browser.</p>
+      </div>
+    </div>
+    <p class="copyright">&copy; 2026 Fitstorian. No reviews, ratings or results are claimed on this site.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "fitstorian-challenge";
+  var REST_DAYS = [7, 14, 21, 28];
+
+  var ERAS = [
+    { key: "spartan", name: "Spartan Hoplite", motto: "Hold the line, then run uphill.",
+      tasks: { recruit: "10 bodyweight squats, 5 push-ups, and a 10-minute walk.", soldier: "20 squats, 10 push-ups, and a 15-minute brisk walk.", veteran: "30 squats, 15 push-ups, and a 20-minute brisk walk with a pack." } },
+    { key: "legionary", name: "Roman Legionary", motto: "Twenty Roman miles before lunch.",
+      tasks: { recruit: "A 15-minute walk, tall and steady, then 10 slow squats.", soldier: "A 25-minute walk with a light pack, then 15 squats.", veteran: "A 40-minute walk with a pack, then 20 squats and 10 lunges." } },
+    { key: "olympian", name: "Greek Olympian", motto: "Prepare, go all out, rest, repeat.",
+      tasks: { recruit: "5 easy jumps in place (or long steps), 5 push-ups, walk 10 minutes.", soldier: "8 jump squats (or step-back squats), 10 push-ups, and 4 short fast walks of 20 seconds.", veteran: "10 jump squats, 15 push-ups, and 6 × 20 seconds of fast running in place." } },
+    { key: "gladiator", name: "Gladiator", motto: "Barley men built to last.",
+      tasks: { recruit: "One circuit: 5 push-ups, 10 squats, 20-second plank. Do it once.", soldier: "Two rounds of: 10 push-ups, 15 squats, 30-second plank.", veteran: "Three rounds of: 15 push-ups, 20 squats, 45-second plank." } },
+    { key: "shaolin", name: "Shaolin Monk", motto: "Stillness is a strength.",
+      tasks: { recruit: "A 20-second horse-stance hold, 5 slow squats, and 1 minute of slow breathing.", soldier: "A 30-second horse-stance hold, 10 slow squats, and 10 slow waist turns each side.", veteran: "A 60-second horse-stance hold, 12 slow squats, and 2 minutes of slow breathing." } },
+    { key: "samurai", name: "Samurai", motto: "A thousand cuts, one posture.",
+      tasks: { recruit: "Stand tall for 1 minute, then 10 slow overhead reaches and 10 squats.", soldier: "10 slow overhead stick swings (or arm reaches), 10 lunges, and a 30-second wall sit.", veteran: "20 slow overhead stick swings, 12 lunges each leg, and a 45-second wall sit." } },
+    { key: "viking", name: "Viking", motto: "Lift the stone, pull the oar.",
+      tasks: { recruit: "Pick up a heavy bag and carry it for 1 minute, then 10 squats.", soldier: "Carry a heavy bag for 2 minutes, then 15 squats and 10 rows with the bag.", veteran: "Carry a heavy bag for 3 minutes, then 20 squats and 12 rows with the bag." } },
+    { key: "strongman", name: "Victorian Strongman", motto: "Light weights, every day, for years.",
+      tasks: { recruit: "10 light dumbbell curls, 10 overhead presses, and 10 slow squats.", soldier: "12 curls, 12 presses, 12 goblet squats, and 12 rows each arm.", veteran: "15 curls, 15 presses, 15 goblet squats, 15 rows each arm, and a 45-second farmer's carry." } }
+  ];
+
+  function todayISO() { return new Date().toISOString().slice(0, 10); }
+
+  function defaultState() {
+    return { level: "recruit", startDate: null, days: {} };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      var s = JSON.parse(raw);
+      if (!s || typeof s !== "object") return defaultState();
+      if (!s.level) s.level = "recruit";
+      if (!s.days || typeof s.days !== "object") s.days = {};
+      return s;
+    } catch (e) { return defaultState(); }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+  }
+
+  var state = loadState();
+
+  function eraForDay(day) { return ERAS[(day - 1) % ERAS.length]; }
+  function isRest(day) { return REST_DAYS.indexOf(day) !== -1; }
+
+  function dayTask(day) {
+    if (day === 1) return "Benchmark day: test your push-ups, squats and plank, and write the numbers in the notes box. Then walk for 10 minutes.";
+    if (day === 30) return "Benchmark day: repeat the day 1 test — push-ups, squats, plank — and compare your numbers. Then walk for 10 minutes.";
+    if (isRest(day)) return "Rest day. Walk gently if you like, stretch for a few minutes, and eat well. No training today.";
+    return eraForDay(day).tasks[state.level];
+  }
+
+  function dayEraName(day) {
+    if (day === 1 || day === 30) return "Benchmark";
+    if (isRest(day)) return "Rest";
+    return eraForDay(day).name;
+  }
+
+  function checkedCount() {
+    var n = 0;
+    for (var d = 1; d <= 30; d++) if (state.days[d] && state.days[d].done) n++;
+    return n;
+  }
+
+  function streak() {
+    var max = 0;
+    for (var d = 1; d <= 30; d++) if (state.days[d] && state.days[d].done) max = d;
+    if (!max) return 0;
+    var s = 0;
+    for (var d = max; d >= 1; d--) {
+      if (state.days[d] && state.days[d].done) s++;
+      else break;
+    }
+    return s;
+  }
+
+  function dayNumber() {
+    if (!state.startDate) return 0;
+    var start = new Date(state.startDate + "T00:00:00");
+    var now = new Date(todayISO() + "T00:00:00");
+    var diff = Math.floor((now - start) / 86400000) + 1;
+    if (diff < 1) return 1;
+    if (diff > 30) return 30;
+    return diff;
+  }
+
+  function renderProgress() {
+    var done = checkedCount();
+    var line = document.getElementById("progress-line");
+    if (!state.startDate) {
+      line.textContent = done + " of 30 days done · Streak: " + streak() + " day" + (streak() === 1 ? "" : "s") + " · Tick your first day to start the clock.";
+    } else {
+      line.textContent = "Day " + dayNumber() + " of 30 · " + done + " of 30 days done · Streak: " + streak() + " day" + (streak() === 1 ? "" : "s") + ".";
+    }
+    document.getElementById("start-line").textContent = state.startDate
+      ? "Started " + state.startDate + ". Your level is set to " + state.level + " — change it above and the tasks will scale."
+      : "Tick your first day to set your start date.";
+    document.querySelectorAll(".level-btn").forEach(function (b) {
+      b.classList.toggle("selected", b.getAttribute("data-level") === state.level);
+    });
+  }
+
+  function renderDays() {
+    var grid = document.getElementById("day-grid");
+    grid.innerHTML = "";
+    for (var day = 1; day <= 30; day++) {
+      (function (day) {
+        var card = document.createElement("div");
+        card.className = "day-card";
+        if (isRest(day)) card.classList.add("rest");
+        var saved = state.days[day] || {};
+        if (saved.done) card.classList.add("done");
+
+        var head = document.createElement("div");
+        head.className = "day-head";
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!saved.done;
+        cb.setAttribute("aria-label", "Day " + day + " done");
+        cb.addEventListener("change", function () {
+          if (cb.checked && !state.startDate) state.startDate = todayISO();
+          if (!state.days[day]) state.days[day] = {};
+          state.days[day].done = cb.checked;
+          card.classList.toggle("done", cb.checked);
+          saveState();
+          renderProgress();
+        });
+        var titles = document.createElement("div");
+        var num = document.createElement("div");
+        num.innerHTML = '<span class="day-num">Day ' + day + '</span> · <span class="day-era">' + dayEraName(day) + '</span>';
+        titles.appendChild(num);
+        head.appendChild(cb);
+        head.appendChild(titles);
+        card.appendChild(head);
+
+        var task = document.createElement("p");
+        task.className = "day-task";
+        task.textContent = dayTask(day);
+        card.appendChild(task);
+
+        if (!isRest(day) && day !== 1 && day !== 30) {
+          var motto = document.createElement("p");
+          motto.className = "sub";
+          motto.style.margin = "6px 0 0";
+          motto.textContent = "“" + eraForDay(day).motto + "”";
+          card.appendChild(motto);
+        }
+
+        var noteWrap = document.createElement("div");
+        noteWrap.className = "day-note";
+        var ta = document.createElement("textarea");
+        ta.placeholder = "Notes (optional)";
+        ta.value = saved.note || "";
+        ta.setAttribute("aria-label", "Notes for day " + day);
+        ta.addEventListener("change", function () {
+          if (!state.days[day]) state.days[day] = {};
+          state.days[day].note = ta.value;
+          saveState();
+        });
+        noteWrap.appendChild(ta);
+        card.appendChild(noteWrap);
+
+        grid.appendChild(card);
+      })(day);
+    }
+  }
+
+  function renderAll() { renderProgress(); renderDays(); }
+
+  document.querySelectorAll(".level-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.level = b.getAttribute("data-level");
+      saveState();
+      renderAll();
+    });
+  });
+
+  document.getElementById("print-btn").addEventListener("click", function () { window.print(); });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    if (window.confirm("Start the challenge over? This clears all ticks, notes and your start date.")) {
+      state = defaultState();
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+      renderAll();
+    }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
