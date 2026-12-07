@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Warrior Are You? — The Fitstorian Training Vault</title>
+<meta name="description" content="Nine quick questions match you to one of eight eras of training and a starting level — Recruit, Soldier or Veteran — with a note for any joint that complains.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="10" r="5" fill="none" stroke="#d95b1d" stroke-width="3"/><path d="M7 27c0-6 3.5-9 8-9s8 3 8 9" fill="none" stroke="#d95b1d" stroke-width="3" stroke-linecap="round"/></svg>
+      Fitstorian
+    </a>
+    <span class="seven-badge" aria-label="Seven tools">7</span>
+    <nav class="main-nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="index.html#inside">Inside</a>
+      <a href="index.html#eras">Eight eras</a>
+      <a href="vsl.html">Free lesson</a>
+      <a href="index.html#faq">FAQ</a>
+      <a class="members-pill" href="members.html">Members</a>
+    </nav>
+    <span class="header-avatar" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1c3a22" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg>
+    </span>
+  </div>
+</header>
+
+<main>
+  <section class="quiz-hero">
+    <div class="wrap narrow center">
+      <p class="section-kicker center" style="text-align:center;">Tool 01 — Choose</p>
+      <h1>Which Warrior Are You?</h1>
+      <p class="section-intro center" style="text-align:center;">Nine quick questions. Two minutes. One era that fits your body, your kit and your week — and a starting level: Recruit, Soldier or Veteran. Answer honestly; there are no wrong answers, only a plan you will actually keep.</p>
+      <p class="quiz-last" id="quiz-last" hidden></p>
+    </div>
+  </section>
+
+  <section style="padding-top:8px;">
+    <div class="wrap narrow">
+      <div class="quiz-card" id="quiz-card">
+        <div class="quiz-progress" id="quiz-progress" aria-hidden="true"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+        <p class="quiz-count" id="quiz-count"></p>
+        <h2 class="quiz-question" id="quiz-question"></h2>
+        <div class="quiz-options" id="quiz-options" role="group" aria-label="Answers"></div>
+        <p class="quiz-back-row"><button class="quiz-back" id="quiz-back" type="button" hidden>&larr; Back</button></p>
+      </div>
+
+      <div class="quiz-result" id="quiz-result" hidden>
+        <p class="section-kicker center" style="text-align:center;">Your match</p>
+        <h2 class="center" id="result-title"></h2>
+        <p class="result-motto" id="result-motto"></p>
+        <p class="result-facts" id="result-facts"></p>
+        <p id="result-meaning"></p>
+        <p id="result-level"></p>
+        <p id="result-joint" hidden></p>
+        <p><strong>Your first week:</strong> three sessions, at your level, and the Milo Rule — add a little each week. That is the whole plan. It works because it is small enough to keep.</p>
+        <div class="quiz-actions">
+          <button class="btn" id="quiz-print" type="button">Print my result</button>
+          <button class="btn-ghost" id="quiz-again" type="button">Take the quiz again</button>
+        </div>
+        <div class="quiz-cta">
+          <p><strong>Your era and level are the first step of the Vault.</strong> The Eight Eras Training Codex turns them into a four-week program, with the workout generator, the 30-day challenge, the march tracker, the rations and the log behind it.</p>
+          <a class="btn" href="https://commas.com/checkout/BZw2JEqVNGxMWN">Get the Vault &middot; $47 <span class="arrow">&rarr;</span></a>
+          <p class="quiz-cta-note">One-time purchase, no subscription. All sales are final — no refunds.</p>
+        </div>
+        <p class="quiz-saved-note">Your result is saved in this browser only, so the other Vault tools can pick up your era and level. Nothing you answer is sent to us.</p>
+      </div>
+
+      <p class="disclaimer" style="margin-top:28px;">General fitness and food education, not medical advice. Check with your doctor before starting a new exercise program. If a joint complains, start at Recruit level and go easy — the note above is a starting point, not a diagnosis.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h3>Fitstorian</h3>
+        <p>The Fitstorian Training Vault. Eight eras of warrior and athlete training, rebuilt safely for today, from the Fitstorian YouTube channel.</p>
+        <p>General fitness and food education, not medical or dietary advice. Check with your doctor before starting a new exercise program.</p>
+      </div>
+      <div>
+        <h4>Pages</h4>
+        <a href="index.html">The Vault</a>
+        <a href="vsl.html">Free lesson</a>
+        <a href="members.html">Members area</a>
+        <a href="index.html#faq">Questions</a>
+      </div>
+      <div>
+        <h4>Support and terms</h4>
+        <p>Support: support@fitstorian.com — it also appears on your receipt.</p>
+        <p>One-time purchase, no subscription. All sales are final — no refunds. Your tool data stays in your own browser.</p>
+        <p>Statue images: The Metropolitan Museum of Art Open Access (CC0) and Glyptothek Wien (public domain), via Wikimedia Commons.</p>
+      </div>
+    </div>
+    <p class="copyright">&copy; 2026 Fitstorian. No reviews, ratings or results are claimed on this site.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* The eight eras, in Codex order. "meaning" is the result-page copy. */
+  var ERAS = {
+    spartan: {
+      numeral: "I", name: "Spartan Hoplite",
+      place: "Sparta, Greece, about 600-370 BC", label: "Partly legend",
+      motto: "\u201CHold the line, then run uphill.\u201D",
+      focus: "Endurance under load, short sprints and bodyweight strength.",
+      meaning: "You like hard work with other people and no fuss. The Spartan program is endurance under load, short sprints and bodyweight strength — hold the line, then run uphill. Three sessions a week, no gym needed, and the work is honest: what you can carry, and how long you can keep going."
+    },
+    legionary: {
+      numeral: "II", name: "Roman Legionary",
+      place: "Roman army, about 100 BC-AD 400", label: "Primary source",
+      motto: "\u201CTwenty Roman miles before lunch.\u201D",
+      focus: "Marching with a pack, digging strength and weapons drill.",
+      meaning: "You are built for the long walk. The legion program is marching with a pack, digging strength and weapons drill — and it is measured against a real Roman standard: Vegetius says recruits marched twenty Roman miles in five summer hours. Time on your feet comes first. Load comes second."
+    },
+    olympian: {
+      numeral: "III", name: "Greek Olympian",
+      place: "Olympia, Greece, 776 BC-AD 393", label: "Primary source",
+      motto: "\u201CPrepare, go all out, rest, repeat.\u201D",
+      focus: "Speed, jumping, throwing and wrestling.",
+      meaning: "You like to go all out, then rest properly. The Olympian program follows the Greek four-day cycle Philostratus described — prepare, all out, rest, medium — with speed, jumping, throwing and wrestling. The rest days are part of the training, not a break from it."
+    },
+    gladiator: {
+      numeral: "IV", name: "Gladiator",
+      place: "Roman arenas, about 100 BC-AD 400", label: "Lab study + reconstruction",
+      motto: "\u201CBarley men built to last.\u201D",
+      focus: "Conditioning circuits, shield-and-strike drills, durability.",
+      meaning: "You like a bit of everything, done hard. The gladiator program is conditioning circuits and shield-and-strike drills, built for durability. Barley men built to last — a 2014 study of gladiator bones from Ephesus found a diet of mostly barley and beans, with little meat."
+    },
+    shaolin: {
+      numeral: "V", name: "Shaolin Monk",
+      place: "Henan, China, Ming dynasty onward (1600s)", label: "Legend (origin story)",
+      motto: "\u201CStillness is a strength.\u201D",
+      focus: "Stances, mobility and control.",
+      meaning: "You want control more than noise. The Shaolin program is stances, mobility and control — stillness as a strength. Short holds, deep stances, and patience. The Bodhidharma origin story is a legend, and we say so; the training itself is real enough."
+    },
+    samurai: {
+      numeral: "VI", name: "Samurai",
+      place: "Japan, about 1150-1870", label: "Reconstruction",
+      motto: "\u201CA thousand cuts, one posture.\u201D",
+      focus: "Posture, overhead swing endurance, grip and walking in armour.",
+      meaning: "You want one thing done well, a thousand times. The samurai program is posture, overhead swing endurance, grip and walking in armour. A thousand cuts, one posture — the work is slow, exact, and it adds up."
+    },
+    viking: {
+      numeral: "VII", name: "Viking",
+      place: "Scandinavia, about 793-1066", label: "Partly legend",
+      motto: "\u201CLift the stone, pull the oar.\u201D",
+      focus: "Lifting odd objects, rowing, carrying and grip.",
+      meaning: "You like picking things up and carrying them. The Viking program is lifting odd objects, rowing, carrying and grip. Lift the stone, pull the oar — odd loads, real work, and a grip that keeps up with both."
+    },
+    strongman: {
+      numeral: "VIII", name: "Victorian Strongman",
+      place: "London and touring music halls, 1890-1914", label: "Primary source",
+      motto: "\u201CLight weights, every day, for years.\u201D",
+      focus: "Full-body light dumbbell work, muscle control and posture.",
+      meaning: "You want a habit you can keep for years. The Victorian strongman program is light dumbbells, every day, from Eugen Sandow\u2019s 1897 course — still readable, and public domain. Light weights, every day, for years. Small steps, done daily, is the whole secret."
+    }
+  };
+  var ERA_ORDER = ["spartan", "legionary", "olympian", "gladiator", "shaolin", "samurai", "viking", "strongman"];
+
+  var LEVELS = {
+    recruit: {
+      name: "Recruit",
+      text: "You start at <strong>Recruit</strong>. That means incline push-ups, 20-minute walks and short holds. You add a small step each week — nothing heroic, just steady. Every program in the Vault starts here, and starting here is not falling behind."
+    },
+    soldier: {
+      name: "Soldier",
+      text: "You start at <strong>Soldier</strong>. You already move, so your program starts a step up — longer sessions, a little more load. The rule is still the same: add a little each week, and test yourself at the end of four weeks."
+    },
+    veteran: {
+      name: "Veteran",
+      text: "You start at <strong>Veteran</strong>. You train most days already, so your program starts at the top level — full sessions, real load. Add a little each week, and test yourself at the end of four weeks."
+    }
+  };
+  /* Ties break to the lower level: starting easy is safer than starting hard. */
+  var LEVEL_ORDER = ["recruit", "soldier", "veteran"];
+
+  var JOINT_NOTES = {
+    knees: "Your knees complain — start at Recruit level, keep the marching short and flat, and swap any jump for a step. Build the knees up before you load them.",
+    shoulders: "Your shoulders complain — go easy on overhead work at first. The Recruit level keeps swings and presses light, and you can swap any overhead move for a chest-height one.",
+    back: "Your lower back complains — keep the pack light and the carries short, and brace before every lift. The Recruit level starts with bodyweight and short walks, and the load only grows a little each week."
+  };
+
+  /* Each answer gives +2 to one era and +1 to a second (Q1-Q6), or level points (Q7-Q8).
+     Q9 is the joint question: it scores nothing, it only writes the note. */
+  var QUESTIONS = [
+    {
+      q: "What kind of work do you actually enjoy?",
+      options: [
+        { t: "Carrying a load and walking far", era: { legionary: 2, viking: 1 } },
+        { t: "Short, hard bursts with a rest after", era: { spartan: 2, olympian: 1 } },
+        { t: "Slow, controlled movement and holding positions", era: { shaolin: 2, samurai: 1 } },
+        { t: "Circuits that mix a bit of everything", era: { gladiator: 2, strongman: 1 } }
+      ]
+    },
+    {
+      q: "Where do you train?",
+      options: [
+        { t: "Outdoors, in any weather", era: { viking: 2, legionary: 1 } },
+        { t: "At home, on the living-room floor", era: { shaolin: 2, strongman: 1 } },
+        { t: "A park or field, with room to run", era: { olympian: 2, spartan: 1 } },
+        { t: "A small corner, a mat, not much space", era: { gladiator: 2, samurai: 1 } }
+      ]
+    },
+    {
+      q: "Which of these sounds like a job you would take?",
+      options: [
+        { t: "Hold the line, then run uphill", era: { spartan: 2, legionary: 1 } },
+        { t: "March twenty miles before lunch", era: { legionary: 2, viking: 1 } },
+        { t: "Compete, rest, compete again", era: { olympian: 2, gladiator: 1 } },
+        { t: "Practise one cut a thousand times", era: { samurai: 2, shaolin: 1 } }
+      ]
+    },
+    {
+      q: "How long is a training session for you?",
+      options: [
+        { t: "Ten to fifteen minutes", era: { strongman: 2, shaolin: 1 } },
+        { t: "Twenty to thirty minutes", era: { gladiator: 2, spartan: 1 } },
+        { t: "Thirty to forty-five minutes", era: { olympian: 2, samurai: 1 } },
+        { t: "An hour or more", era: { viking: 2, legionary: 1 } }
+      ]
+    },
+    {
+      q: "What kit do you have to hand?",
+      options: [
+        { t: "Nothing — just me", era: { spartan: 2, shaolin: 1 } },
+        { t: "A sturdy backpack", era: { legionary: 2, viking: 1 } },
+        { t: "A pair of light dumbbells", era: { strongman: 2, gladiator: 1 } },
+        { t: "A broomstick or a stick", era: { samurai: 2, olympian: 1 } }
+      ]
+    },
+    {
+      q: "What do you want training to give you most?",
+      options: [
+        { t: "Grit — to keep going when it gets hard", era: { spartan: 2, gladiator: 1 } },
+        { t: "Steadiness — balance, posture, moving well", era: { shaolin: 2, strongman: 1 } },
+        { t: "Speed and power", era: { olympian: 2, viking: 1 } },
+        { t: "A habit that lasts for years", era: { strongman: 2, samurai: 1 } }
+      ]
+    },
+    {
+      q: "Be honest — how fit are you right now?",
+      options: [
+        { t: "Starting from scratch — I have not trained in a long time", level: { recruit: 3 } },
+        { t: "I move most days, but nothing structured", level: { recruit: 2, soldier: 1 } },
+        { t: "I already train two or three times a week", level: { soldier: 2, veteran: 1 } },
+        { t: "I train most days and want a real challenge", level: { veteran: 3 } }
+      ]
+    },
+    {
+      q: "How many days a week can you train, honestly?",
+      options: [
+        { t: "Two days", level: { recruit: 2 } },
+        { t: "Three days", level: { soldier: 3 } },
+        { t: "Four days", level: { veteran: 2, soldier: 1 } },
+        { t: "Five or more", level: { veteran: 2, soldier: 1 } }
+      ]
+    },
+    {
+      q: "Does any joint complain when you train?",
+      options: [
+        { t: "No — nothing bothers me", joint: null },
+        { t: "My knees", joint: "knees" },
+        { t: "My shoulders", joint: "shoulders" },
+        { t: "My lower back", joint: "back" }
+      ]
+    }
+  ];
+
+  /* Pure scoring: answers is an array of option indexes, one per question.
+     Returns { era, level, joint }. Exported for testing. */
+  function computeResult(answers) {
+    var eraScores = {}, levelScores = {}, joint = null, i, opt, key;
+    ERA_ORDER.forEach(function (e) { eraScores[e] = 0; });
+    LEVEL_ORDER.forEach(function (l) { levelScores[l] = 0; });
+    for (i = 0; i < QUESTIONS.length; i++) {
+      opt = QUESTIONS[i].options[answers[i]];
+      if (!opt) continue;
+      if (opt.era) { for (key in opt.era) { eraScores[key] += opt.era[key]; } }
+      if (opt.level) { for (key in opt.level) { levelScores[key] += opt.level[key]; } }
+      if (opt.joint) { joint = opt.joint; }
+    }
+    var era = ERA_ORDER[0];
+    ERA_ORDER.forEach(function (e) { if (eraScores[e] > eraScores[era]) era = e; });
+    var level = LEVEL_ORDER[0];
+    LEVEL_ORDER.forEach(function (l) { if (levelScores[l] > levelScores[level]) level = l; });
+    return { era: era, level: level, joint: joint, eraScores: eraScores, levelScores: levelScores };
+  }
+
+  var STORAGE_KEY = "fitstorian-quiz-result";
+
+  var card = document.getElementById("quiz-card");
+  var resultBox = document.getElementById("quiz-result");
+  var countEl = document.getElementById("quiz-count");
+  var questionEl = document.getElementById("quiz-question");
+  var optionsEl = document.getElementById("quiz-options");
+  var backBtn = document.getElementById("quiz-back");
+  var fillEl = document.getElementById("quiz-progress-fill");
+  var lastEl = document.getElementById("quiz-last");
+
+  var current = 0;
+  var answers = [];
+
+  function render() {
+    var q = QUESTIONS[current];
+    countEl.textContent = "Question " + (current + 1) + " of " + QUESTIONS.length;
+    fillEl.style.width = ((current / QUESTIONS.length) * 100) + "%";
+    questionEl.textContent = q.q;
+    optionsEl.innerHTML = "";
+    q.options.forEach(function (opt, idx) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "quiz-option";
+      b.textContent = opt.t;
+      if (answers[current] === idx) b.classList.add("selected");
+      b.addEventListener("click", function () {
+        answers[current] = idx;
+        if (current < QUESTIONS.length - 1) {
+          current++;
+          render();
+        } else {
+          showResult();
+        }
+      });
+      optionsEl.appendChild(b);
+    });
+    backBtn.hidden = current === 0;
+  }
+
+  function showResult() {
+    var r = computeResult(answers);
+    var era = ERAS[r.era];
+    document.getElementById("result-title").textContent = era.name + " — " + LEVELS[r.level].name;
+    document.getElementById("result-motto").textContent = era.motto;
+    document.getElementById("result-facts").textContent =
+      era.place + " · " + era.label + " · " + era.focus;
+    document.getElementById("result-meaning").textContent = era.meaning;
+    document.getElementById("result-level").innerHTML = LEVELS[r.level].text;
+    var jointEl = document.getElementById("result-joint");
+    if (r.joint) {
+      jointEl.textContent = JOINT_NOTES[r.joint];
+      jointEl.hidden = false;
+    } else {
+      jointEl.hidden = true;
+    }
+    card.hidden = true;
+    resultBox.hidden = false;
+    fillEl.style.width = "100%";
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        era: r.era, level: r.level, joint: r.joint, date: new Date().toISOString().slice(0, 10)
+      }));
+    } catch (e) { /* private mode or storage off: the result still shows */ }
+    resultBox.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function reset() {
+    current = 0;
+    answers = [];
+    resultBox.hidden = true;
+    card.hidden = false;
+    render();
+  }
+
+  backBtn.addEventListener("click", function () {
+    if (current > 0) { current--; render(); }
+  });
+  document.getElementById("quiz-print").addEventListener("click", function () { window.print(); });
+  document.getElementById("quiz-again").addEventListener("click", reset);
+
+  /* If a previous result is saved in this browser, say so up top. */
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved && saved.era && ERAS[saved.era] && saved.level && LEVELS[saved.level]) {
+      lastEl.textContent = "Last time, you were a " + ERAS[saved.era].name + " at " +
+        LEVELS[saved.level].name + " level" + (saved.date ? " (" + saved.date + ")" : "") +
+        ". Take it again to update your result.";
+      lastEl.hidden = false;
+    }
+  } catch (e) { /* ignore a bad saved value */ }
+
+  render();
+
+  /* Exposed for automated checks only. */
+  window.__fitstorianQuiz = { computeResult: computeResult, QUESTIONS: QUESTIONS, ERAS: ERAS };
+})();
+</script>
+
+</body>
+</html>
