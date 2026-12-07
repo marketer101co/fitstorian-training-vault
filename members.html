@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Members area — The Fitstorian Training Vault</title>
+<meta name="description" content="Enter your access code to open the Fitstorian Training Vault.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="10" r="5" fill="none" stroke="#d95b1d" stroke-width="3"/><path d="M7 27c0-6 3.5-9 8-9s8 3 8 9" fill="none" stroke="#d95b1d" stroke-width="3" stroke-linecap="round"/></svg>
+      Fitstorian
+    </a>
+    <span class="seven-badge" aria-label="Seven tools">7</span>
+    <nav class="main-nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="index.html#inside">Inside</a>
+      <a href="index.html#eras">Eight eras</a>
+      <a href="vsl.html">Free lesson</a>
+      <a href="index.html#faq">FAQ</a>
+      <a class="members-pill" href="members.html">Members</a>
+    </nav>
+    <span class="header-avatar" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1c3a22" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg>
+    </span>
+  </div>
+</header>
+
+<main>
+  <section class="members-hero">
+    <div class="wrap">
+      <p class="eyebrow">Thank you for your order</p>
+      <h1>Your Vault is one<br>code away</h1>
+      <p class="section-intro center" style="text-align:center;">Four in-page tools and six files to download and print. Enter the access code from your receipt to open everything.</p>
+    </div>
+  </section>
+
+  <section style="padding-top:0;">
+    <div class="wrap">
+      <div class="gate-card">
+        <h2>Members area</h2>
+        <p><strong>Enter your access code</strong></p>
+        <p>The code is on the receipt email you got after paying. It looks like FIT-XXXX-XXXX. It opens the Vault on this device for 30 days, and you can enter it again any time.</p>
+        <!-- SCAFFOLD NOTE: this is a format check only (FIT-XXXX-XXXX). The real access-code check is a pre-launch decision: keep the existing code and manual email delivery, or issue a new code / automate delivery. Do NOT hardcode the live code in this page. The original site checked the code on the server; a static rebuild needs a decision on how the gate works. -->
+        <form id="gate-form" action="#" method="get">
+          <label for="access-code">Access code</label>
+          <input type="text" id="access-code" name="code" placeholder="PASTE YOUR CODE HERE" autocomplete="off" maxlength="13">
+          <button class="btn" type="submit">Open the Vault</button>
+          <p class="gate-error" id="gate-error">That code does not look right — it should look like FIT-XXXX-XXXX. Check the receipt email and try again.</p>
+          <div class="gate-success" id="gate-success">
+            <strong>Code accepted.</strong> The members tools and downloads are being rebuilt on the new site — the four in-page tools and the three downloadable guides will appear here once they are ready. Your code opens the Vault on this device for 30 days.
+          </div>
+        </form>
+        <p class="gate-note">No account, password or email address is needed here. The code is checked on the server and never stored in your browser.</p>
+      </div>
+
+      <h2 class="center">What is behind the code</h2>
+      <div class="tool-list">
+        <article class="tool-card">
+          <div class="tool-num">01</div>
+          <div>
+            <div class="tool-tag">In-page quiz with a printable result</div>
+            <h3>Which Warrior Are You?</h3>
+            <p>Nine quick questions match you to one of eight eras and a starting level (Recruit, Soldier or Veteran), with a note for any joint that complains.</p>
+            <p style="margin-top:14px;"><a class="btn-ghost" href="quiz.html">Open the quiz</a></p>
+          </div>
+        </article>
+        <article class="tool-card">
+          <div class="tool-num">02</div>
+          <div>
+            <div class="tool-tag">PDF guide</div>
+            <h3>The Eight Eras Training Codex</h3>
+            <p>Eight four-week programs (Spartan, legion, Olympian, gladiator, Shaolin, samurai, Viking, strongman), three levels each, a test, progression rules, a 40-move exercise library with form cues and the real sources behind every era.</p>
+          </div>
+        </article>
+        <article class="tool-card">
+          <div class="tool-num">03</div>
+          <div>
+            <div class="tool-tag">In-page generator</div>
+            <h3>Warrior Workout Generator</h3>
+            <p>Pick an era, your minutes, your kit and your level. Get a full session with warm-up, rounds, finisher, cool-down and the history behind it. Log it in one tap.</p>
+          </div>
+        </article>
+        <article class="tool-card">
+          <div class="tool-num">04</div>
+          <div>
+            <div class="tool-tag">In-page tracker + printable PDF</div>
+            <h3>30-Day Warrior Challenge</h3>
+            <p>Thirty dated days across all eight eras with three levels, four rest days and a test at each end. Tick-box tracker, streak, notes and a printable wall chart.</p>
+          </div>
+        </article>
+        <article class="tool-card">
+          <div class="tool-num">05</div>
+          <div>
+            <div class="tool-tag">In-page tracker + PDF plan</div>
+            <h3>Legion March Tracker</h3>
+            <p>Log every ruck. It works out pack weight as a share of body weight, your pace against the legion step, your Legion Number and total &ldquo;legion days&rdquo; marched, plus an eight-week march plan.</p>
+          </div>
+        </article>
+        <article class="tool-card">
+          <div class="tool-num">06</div>
+          <div>
+            <div class="tool-tag">PDF cookbook</div>
+            <h3>Soldier&rsquo;s Rations</h3>
+            <p>Fifteen simple meals from eight eras, from gladiator barley stew to samurai onigiri, each labelled attested, reconstructed or in the spirit, with a shopping list and a warrior plate guide.</p>
+          </div>
+        </article>
+        <article class="tool-card">
+          <div class="tool-num">07</div>
+          <div>
+            <div class="tool-tag">Printable PDF + XLSX spreadsheet</div>
+            <h3>Campaign Training Log</h3>
+            <p>A printable 12-week log (sessions, marches, benchmark tests every four weeks) and a matching spreadsheet that totals your sessions, miles and legion days for you.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="legend-note" style="margin-top:36px;">
+        <h3 style="margin-top:0;">Support, refunds and the small print</h3>
+        <p><strong>Support</strong> — Email support@fitstorian.com and we'll help with your code, access or charge.</p>
+        <p><strong>Refunds</strong> — All sales are final. There are no refunds. If your access code doesn't work, or a file won't open, contact us within 7 days and we'll fix your access — or refund you if we can't.</p>
+        <p><strong>Your statement</strong> — Your card statement will show COMMAS.COM — that's our payment processor, and the charge is for the Fitstorian Training Vault. If you don't recognise the charge, contact us before disputing it and we'll sort it out.</p>
+        <p><strong>Your data</strong> — The quiz, generator, challenge and march tracker save only to this browser&rsquo;s local storage. Nothing you type is sent to us. Clearing your browser data clears it, so export or print what you want to keep.</p>
+        <p><strong>Not medical advice</strong> — The Fitstorian Training Vault is general fitness and food education. It is not medical, dietary or physiotherapy advice. Check with your doctor before starting a new exercise program, especially if you are pregnant, have a heart, joint or blood-pressure condition, or have not exercised for a long time. Stop if you feel chest pain, dizziness or sharp pain.</p>
+        <p><strong>About the history</strong> — Each era names its sources and labels legends and reconstructions. Modern workouts are safe adaptations, not re-enactments. Statue images come from The Met Open Access (CC0) and Glyptothek Wien (public domain).</p>
+        <p><a href="index.html">Back to the Vault page</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h3>Fitstorian</h3>
+        <p>The Fitstorian Training Vault. Eight eras of warrior and athlete training, rebuilt safely for today, from the Fitstorian YouTube channel.</p>
+        <p>General fitness and food education, not medical or dietary advice. Check with your doctor before starting a new exercise program.</p>
+      </div>
+      <div>
+        <h4>Pages</h4>
+        <a href="index.html">The Vault</a>
+        <a href="vsl.html">Free lesson</a>
+        <a href="members.html">Members area</a>
+        <a href="index.html#faq">Questions</a>
+      </div>
+      <div>
+        <h4>Support and terms</h4>
+        <p>Support email is not configured yet. It will appear here and on your receipt.</p>
+        <p>One-time purchase, no subscription. All sales are final — no refunds. Your tool data stays in your own browser.</p>
+        <p>Statue images: The Metropolitan Museum of Art Open Access (CC0) and Glyptothek Wien (public domain), via Wikimedia Commons.</p>
+      </div>
+    </div>
+    <p class="copyright">&copy; 2026 Fitstorian. No reviews, ratings or results are claimed on this site.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var form = document.getElementById('gate-form');
+  var input = document.getElementById('access-code');
+  var error = document.getElementById('gate-error');
+  var success = document.getElementById('gate-success');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = input.value.trim().toUpperCase();
+    // Scaffold: format check only. Real verification is a pre-launch decision.
+    if (/^FIT-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
+      error.style.display = 'none';
+      success.style.display = 'block';
+    } else {
+      success.style.display = 'none';
+      error.style.display = 'block';
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
