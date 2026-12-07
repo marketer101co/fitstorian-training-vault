@@ -45,7 +45,7 @@
         <h2>Members area</h2>
         <p><strong>Enter your access code</strong></p>
         <p>The code is on the receipt email you got after paying. It looks like FIT-XXXX-XXXX. It opens the Vault on this device for 30 days, and you can enter it again any time.</p>
-        <!-- SCAFFOLD NOTE: this is a format check only (FIT-XXXX-XXXX). The real access-code check is a pre-launch decision: keep the existing code and manual email delivery, or issue a new code / automate delivery. Do NOT hardcode the live code in this page. The original site checked the code on the server; a static rebuild needs a decision on how the gate works. -->
+        <!-- GATE (decided Dec 6, 2026): accepts ONLY FIT-ZHDF-BK4Q. The previous code is retired and is rejected. Commas shows 0 orders, so no buyer holds the old code. Static site, so the check runs in this page (the original checked it on the server) — the code is visible in the page source; that is a known limitation of the static rebuild. -->
         <form id="gate-form" action="#" method="get">
           <label for="access-code">Access code</label>
           <input type="text" id="access-code" name="code" placeholder="PASTE YOUR CODE HERE" autocomplete="off" maxlength="13">
@@ -55,7 +55,7 @@
             <strong>Code accepted.</strong> The members tools and downloads are being rebuilt on the new site — the four in-page tools and the three downloadable guides will appear here once they are ready. Your code opens the Vault on this device for 30 days.
           </div>
         </form>
-        <p class="gate-note">No account, password or email address is needed here. The code is checked on the server and never stored in your browser.</p>
+        <p class="gate-note">No account, password or email address is needed here. The code is checked on this page.</p>
       </div>
 
       <h2 class="center">What is behind the code</h2>
@@ -150,7 +150,7 @@
       </div>
       <div>
         <h4>Support and terms</h4>
-        <p>Support email is not configured yet. It will appear here and on your receipt.</p>
+        <p>Support: support@fitstorian.com — it also appears on your receipt.</p>
         <p>One-time purchase, no subscription. All sales are final — no refunds. Your tool data stays in your own browser.</p>
         <p>Statue images: The Metropolitan Museum of Art Open Access (CC0) and Glyptothek Wien (public domain), via Wikimedia Commons.</p>
       </div>
@@ -168,13 +168,19 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var code = input.value.trim().toUpperCase();
-    // Scaffold: format check only. Real verification is a pre-launch decision.
-    if (/^FIT-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
+    // Decided Dec 6, 2026: accept ONLY the current code. The previous code is retired.
+    var CURRENT_CODE = "FIT-ZHDF-BK4Q";
+    if (!/^FIT-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
+      success.style.display = 'none';
+      error.textContent = "That code does not look right \u2014 it should look like FIT-XXXX-XXXX. Check the email we sent after your purchase and try again.";
+      error.style.display = 'block';
+    } else if (code !== CURRENT_CODE) {
+      success.style.display = 'none';
+      error.textContent = "That code is not recognised. Check the email we sent after your purchase and try again, or email support@fitstorian.com.";
+      error.style.display = 'block';
+    } else {
       error.style.display = 'none';
       success.style.display = 'block';
-    } else {
-      success.style.display = 'none';
-      error.style.display = 'block';
     }
   });
 })();
