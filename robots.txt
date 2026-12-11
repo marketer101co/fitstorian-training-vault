@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /members.html
+
+Sitemap: https://www.fitstorian.com/sitemap.xml
